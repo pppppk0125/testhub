@@ -164,8 +164,7 @@ const handleNavigate = (type) => {
   }
 
   if (routes[type]) {
-    const routeData = router.resolve({ path: routes[type] })
-    window.open(routeData.href, '_blank')
+    router.push(routes[type])
   }
 }
 </script>

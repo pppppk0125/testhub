@@ -390,6 +390,11 @@ const routes = [
             path: 'dify',
             name: 'DifyConfig',
             component: () => import('@/views/configuration/DifyConfig.vue')
+          },
+          {
+            path: 'knowledge-base',
+            name: 'KnowledgeBaseConfig',
+            component: () => import('@/views/knowledge-base/index.vue')
           }
         ]
       }

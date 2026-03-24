@@ -148,6 +148,15 @@
               </select>
             </div>
 
+            <!-- ========== 新增：知识库选择 ========== -->
+            <div class="form-group knowledge-base-section">
+              <label>{{ $t('knowledgeBase.selectorTitle') }}</label>
+              <KnowledgeBaseSelector
+                v-model="knowledgeBaseConfig"
+                :disabled="isGenerating"
+              />
+            </div>
+
             <button
               class="generate-manual-btn"
               @click="generateFromManualInput"
@@ -221,6 +230,15 @@
               </select>
             </div>
 
+            <!-- ========== 新增：知识库选择 ========== -->
+            <div class="form-group knowledge-base-section">
+              <label>{{ $t('knowledgeBase.selectorTitle') }}</label>
+              <KnowledgeBaseSelector
+                v-model="knowledgeBaseConfig"
+                :disabled="isGenerating"
+              />
+            </div>
+
             <button
               class="generate-btn"
               @click="generateFromDocument"
@@ -281,6 +299,12 @@
             </div>
             <div class="stream-content final-testcases" v-html="formatMarkdown(finalTestCases)"></div>
           </div>
+
+          <!-- ========== 新增：引用来源展示 ========== -->
+          <CitationPanel
+            v-if="showResults && citations && citations.length > 0"
+            :citations="citations"
+          />
 
           <div class="progress-steps">
             <div class="step" :class="{ active: currentStep >= 1 }">
@@ -343,9 +367,15 @@ import api from '@/utils/api'
 import { ElMessage } from 'element-plus'
 import * as XLSX from 'xlsx'
 import { useUserStore } from '@/stores/user'
+import KnowledgeBaseSelector from '@/components/KnowledgeBaseSelector.vue'
+import CitationPanel from '@/components/CitationPanel.vue'
 
 export default {
   name: 'RequirementAnalysisView',
+  components: {
+    KnowledgeBaseSelector,
+    CitationPanel
+  },
   data() {
     return {
       // 全局输出模式设置
@@ -426,7 +456,19 @@ export default {
       },
       showConfigGuide: false,
       checkingConfig: true,
-      modalKey: 0  // 用于强制重新渲染弹窗
+      modalKey: 0,  // 用于强制重新渲染弹窗
+      
+      // ========== 新增：知识库配置 ==========
+      knowledgeBaseConfig: {
+        knowledge_base_configs: [],
+        retrieval_config: {
+          use_rerank: true,
+          compress_context: true,
+          max_tokens: 4000
+        },
+        show_citations: false
+      },
+      citations: []  // 引用来源数据
     }
   },
 
@@ -754,6 +796,17 @@ export default {
           use_reviewer_model: true,
           output_mode: outputMode  // 添加输出模式参数
         }
+        
+        // ========== 新增：添加知识库配置 ==========
+        console.log('startGeneration - knowledgeBaseConfig:', this.knowledgeBaseConfig)
+        if (this.knowledgeBaseConfig && this.knowledgeBaseConfig.knowledge_base_configs && this.knowledgeBaseConfig.knowledge_base_configs.length > 0) {
+          requestData.knowledge_base_configs = this.knowledgeBaseConfig.knowledge_base_configs
+          requestData.retrieval_config = this.knowledgeBaseConfig.retrieval_config
+          requestData.show_citations = this.knowledgeBaseConfig.show_citations
+          console.log('startGeneration - 已添加知识库配置:', requestData.knowledge_base_configs)
+        } else {
+          console.log('startGeneration - 没有知识库配置或配置为空')
+        }
 
         // 如果选择了项目，添加到请求中
         if (projectId) {
@@ -946,6 +999,12 @@ export default {
         if (!this.streamedContent && task.generated_test_cases) {
           console.log('✍️ Getting generated content from task object')
           this.streamedContent = task.generated_test_cases
+        }
+
+        // ========== 新增：获取引用来源 ==========
+        if (task.citations && task.citations.length > 0) {
+          console.log('📚 Getting citations from task object:', task.citations.length)
+          this.citations = task.citations
         }
 
         if (this.eventSource) {
@@ -1185,6 +1244,9 @@ export default {
       this.streamedContent = '';
       this.streamedReviewContent = '';
       this.finalTestCases = '';
+      
+      // ========== 新增：清空引用数据 ==========
+      this.citations = [];
 
       if (this.pollInterval) {
         clearInterval(this.pollInterval);
@@ -2458,6 +2520,22 @@ export default {
     max-width: 300px;
     justify-content: center;
   }
+}
+
+/* ========== 新增：知识库区域样式 ========== */
+.knowledge-base-section {
+  margin-top: 15px;
+  padding: 15px;
+  background: #f8fafc;
+  border-radius: 8px;
+  border: 1px solid #e2e8f0;
+}
+
+.knowledge-base-section label {
+  display: block;
+  margin-bottom: 10px;
+  font-weight: 500;
+  color: #334155;
 }
 </style>
 

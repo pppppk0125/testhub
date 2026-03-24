@@ -1,0 +1,172 @@
+# 代码仓库配置
+# 层级结构即为 GitLab group 路径，URL 自动拼接为 https://git.ifengqun.com/{group}/{project}.git
+
+# === fengqun_new 核心服务 ===
+fengqun_new:
+  fengqun-chat: 远聊IM核心服务
+  fengqun-im: IM服务
+  fengqun-service: Fengqun Service
+  fengqun-authentication: 认证服务
+  fengqun-customer: 客户服务
+  fengqun-cart: 购物车服务
+  fengqun-media: 媒体服务
+  fengqun-search: 搜索服务
+  fengqun-course: 课程服务
+  fengqun-clearing: 清算服务
+  fengqun-iot: IoT服务
+  fengqun-interaction: 互动服务
+  fengqun-interaction-api: 互动API
+  fengqun-work-order: 工单服务
+  fengqun-sentinel: 哨兵服务
+  fengqun-dev-util: 开发工具
+  fengqun-yun-storage: 云存储
+  fengqun-intelligence: 智能服务
+  fengqun-ai-compute: AI计算
+  fengqun-ai-digit-person: AI数字人
+  fengqun-proxy-ai: AI代理
+
+  # === meiji 业务服务 ===
+  meiji-user: 用户服务
+  meiji-order: 订单服务
+  meiji-goods: 商品服务
+  meiji-pay: 支付服务
+  meiji-marketing: 营销服务
+  meiji-live: 直播服务
+  meiji-content: 内容服务
+  meiji-active: 活动服务
+  meiji-product: 产品服务
+  meiji-supplier: 供应商服务
+  meiji-dealer: 经销商服务
+  meiji-deliver: 交付服务
+  meiji-integral: 积分服务
+  meiji-message: 消息服务
+  meiji-report: 报表服务
+  meiji-system: 系统服务
+  meiji-third-party: 第三方服务
+  meiji-gateway: 网关
+  meiji-common: 公共模块
+  meiji-excel: Excel服务
+  meiji-encrypt: 加密服务
+  meiji-api: API服务
+  meiji-task: 任务服务
+  meiji-scrm: SCRM服务
+  meiji-scrm-auth: SCRM认证
+  meiji-recommend: 推荐服务
+  meiji-ai-model: AI模型
+  meiji-big-data: 大数据
+  meiji-interaction: 互动服务
+  meiji-live-permissions: 直播权限
+  meiji-office-accounts: 公账服务
+
+  # === meiji 权限服务 ===
+  meiji-platform-permissions: 平台权限
+  meiji-oms-permissions: OMS权限
+  meiji-marketing-permissions: 营销权限
+  meiji-open-scm-permissions: 开放SCM权限
+
+  # === meiji-proxy 代理层 ===
+  meiji-proxy:
+    meiji-proxy-app: App代理
+    meiji-proxy-mall: 商城代理
+    meiji-proxy-shop: 店铺代理
+    fengqun-proxy-user: 用户代理
+    fengqun-proxy-order: 订单代理
+    fengqun-proxy-goods: 商品代理
+    fengqun-proxy-cart: 购物车代理
+    meiji-proxy-live: 直播代理
+    fengqun-proxy-active: 活动代理
+    meiji-proxy-marketing: 营销代理
+    meiji-proxy-scrm: SCRM代理
+    meiji-proxy-platform: 平台代理
+    meiji-proxy-supplier: 供应商代理
+    meiji-proxy-supplier-applet: 供应商小程序代理
+    meiji-proxy-reporter: 报表代理
+    fengqun-proxy-message: 消息代理
+    fengqun-proxy-msg: 消息代理2
+    fengqun-proxy-content: 内容代理
+    meiji-proxy-flow: 流程代理
+    meiji-proxy-inner: 内部代理
+    meiji-proxy-third-party: 第三方代理
+    meiji-proxy-open-scm: 开放SCM代理
+    fengqun-im-callback: IM回调
+    fengqun-proxy-live-message: 直播消息代理
+    fengqun-proxy-work-order-platform: 工单平台代理
+    fengqun-proxy-work-order-supplier: 工单供应商代理
+
+  # 其他 fengqun_new 项目
+  fengqun-proxy-pay: 支付代理
+  meiji-proxy-marketing-applet: 营销小程序代理
+  meiji-proxy-bigdata: 大数据代理
+  fengqun-live-message-api: 直播消息API
+
+  # === miyuan 组件 ===
+  miyuan-parent: 蜜源父工程
+  miyuan-common: 蜜源公共
+  miyuan-bean: 蜜源Bean
+  miyuan-service: 蜜源服务
+  miyuan-component-dependencies: 蜜源组件依赖
+  miyuan-testcase: 蜜源测试用例
+
+  # === 基础设施 ===
+  cicd: 蜂群CICD
+  auth-plugin: 认证插件
+  ai-log-analyzer: AI日志分析
+  fengqun-benchmark-test: 基准测试
+  fengqun_devops_test: DevOps测试
+
+# === fq-front 前端项目 ===
+fq-front:
+  fq-project-time-tracker: 项目时间追踪
+  awesome-mcp: Awesome MCP
+  awesome-skills: Awesome Skills
+  fq-ts-generator: TS生成器
+  template-page: 模板页面
+  fq-log-analyzer: 前端日志分析
+  fq-meeting: 会议系统
+  puppeteer-node: Puppeteer Node
+  fq-sign-server: 签名服务
+  data-visualzer: 数据可视化
+  fq-weapp-ui: 小程序UI
+  fq-official-cms: 官方CMS
+  fq-front-deployments: 前端部署
+  fq-modules: 前端模块
+  fq-components: 前端组件
+  fq-marketing-sys: 营销系统
+  caibird: Caibird
+  caibird-migration: Caibird迁移
+  fq-antd-lib: AntD组件库
+  fq-tools: 前端工具
+  kol-assistant-app: KOL助手App
+  fengqun-front-projects: 蜂群前端项目
+
+  fq-business-systems:
+    fq-wiki: Wiki系统
+    fq-ticket-system: 工单系统
+    fq-mall-automator: 商城自动化
+    fq-mall-h5: 商城H5
+    fq-pe-admin: PE后台
+    fq-pe-weapp: PE小程序
+    fq-saas-weapp: SaaS小程序
+    fq-quick-buy-h5: 快速购买H5
+    fq-h5-app: H5应用
+    fq-customer-service: 客服系统
+    data-visualzer-goods: 商品数据可视化
+    fq-node-microservices: Node微服务
+    fq-oms-weapp: OMS小程序
+    fq-province: 省份系统
+    fq-service-weapp: 服务小程序
+    fq-live-data: 直播数据
+    fq-region-site-web: 区域站点
+    fq-shop-web: 店铺Web
+    fq-scm-extsys: SCM外部系统
+    fq-marketing-extsys: 营销外部系统
+    fq-oms-extsys: OMS外部系统
+    fq-mall: 蜂群商城
+    fq-ecmiddle-sys: 电商中台系统
+
+# === ai-launch AI项目 ===
+ai-launch:
+  fengqun-scm:
+    desc: 蜂群SCM
+    deps: []
+    tags: [scm, 供应链, SaaS, 全栈]

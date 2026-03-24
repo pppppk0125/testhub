@@ -243,10 +243,14 @@ class TestCaseGenerationTaskSerializer(serializers.ModelSerializer):
                  'reviewer_model_config', 'reviewer_model_name', 'writer_prompt_config', 'writer_prompt_name',
                  'reviewer_prompt_config', 'reviewer_prompt_name', 'generated_test_cases',
                  'review_feedback', 'final_test_cases', 'generation_log', 'error_message',
-                 'created_by', 'created_by_name', 'created_at', 'updated_at', 'completed_at']
+                 'created_by', 'created_by_name', 'created_at', 'updated_at', 'completed_at',
+                 # ========== 新增知识库字段 ==========
+                 'selected_knowledge_bases', 'retrieval_config', 'show_citations',
+                 'knowledge_context', 'citations']
         read_only_fields = ['task_id', 'status', 'progress', 'generated_test_cases', 
                           'review_feedback', 'final_test_cases', 'generation_log', 
-                          'error_message', 'created_by', 'completed_at']
+                          'error_message', 'created_by', 'completed_at',
+                          'knowledge_context', 'citations']
     
     def create(self, validated_data):
         # 自动设置创建者和任务ID
@@ -266,12 +270,46 @@ class TestCaseGenerationTaskSerializer(serializers.ModelSerializer):
         return super().create(validated_data)
 
 
+class KnowledgeBaseConfigSerializer(serializers.Serializer):
+    """知识库配置序列化器"""
+    kb_id = serializers.IntegerField(help_text="知识库ID")
+    top_k = serializers.IntegerField(default=5, min_value=1, max_value=20, help_text="检索结果数量")
+    weight = serializers.FloatField(default=1.0, min_value=0.1, max_value=2.0, help_text="权重系数")
+
+
+class RetrievalConfigSerializer(serializers.Serializer):
+    """检索策略配置序列化器"""
+    strategy = serializers.ChoiceField(
+        choices=[('similarity', '相似度检索'), ('keyword', '关键词检索'), ('hybrid', '混合检索')],
+        default='similarity',
+        help_text="检索策略"
+    )
+    rerank = serializers.BooleanField(default=True, help_text="是否启用RRF重排序")
+    compress = serializers.BooleanField(default=True, help_text="是否启用上下文压缩")
+    max_context_tokens = serializers.IntegerField(default=2000, min_value=500, max_value=4000, help_text="最大上下文Token数")
+
+
 class TestCaseGenerationRequestSerializer(serializers.Serializer):
     """新的测试用例生成请求序列化器"""
     title = serializers.CharField(max_length=200, help_text="任务标题")
     requirement_text = serializers.CharField(help_text="需求描述")
     use_writer_model = serializers.BooleanField(default=True, help_text="是否使用编写模型")
     use_reviewer_model = serializers.BooleanField(default=True, help_text="是否使用评审模型")
+    
+    # ========== 新增知识库相关字段 ==========
+    knowledge_base_configs = KnowledgeBaseConfigSerializer(
+        many=True, 
+        required=False,
+        help_text="知识库配置列表"
+    )
+    retrieval_config = RetrievalConfigSerializer(
+        required=False,
+        help_text="检索策略配置"
+    )
+    show_citations = serializers.BooleanField(
+        default=False, 
+        help_text="是否在结果中显示引用来源"
+    )
 
 
 class GenerationConfigSerializer(serializers.ModelSerializer):

@@ -1351,6 +1351,24 @@ class TestCaseGenerationTaskViewSet(viewsets.ModelViewSet):
                 'writer_prompt_config': writer_prompt.id if writer_prompt else None,
                 'reviewer_prompt_config': reviewer_prompt.id if reviewer_prompt else None,
             }
+            
+            # ========== 新增：处理知识库相关参数 ==========
+            import logging
+            logger = logging.getLogger(__name__)
+            logger.info(f"原始请求数据中的知识库配置: {request.data.get('knowledge_base_configs')}")
+            logger.info(f"validated_data 中的知识库配置: {validated_data.get('knowledge_base_configs')}")
+            
+            if 'knowledge_base_configs' in validated_data:
+                task_data['selected_knowledge_bases'] = validated_data['knowledge_base_configs']
+                logger.info(f"已添加知识库配置到任务: {validated_data['knowledge_base_configs']}")
+            else:
+                logger.warning("请求中没有知识库配置")
+            
+            if 'retrieval_config' in validated_data:
+                task_data['retrieval_config'] = validated_data['retrieval_config']
+            
+            if 'show_citations' in validated_data:
+                task_data['show_citations'] = validated_data['show_citations']
 
             # 如果请求中包含项目ID，添加到任务数据中
             if 'project' in validated_data and validated_data['project']:

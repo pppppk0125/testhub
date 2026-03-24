@@ -405,6 +405,41 @@ class TestCaseGenerationTask(models.Model):
     completed_at = models.DateTimeField(null=True, blank=True, verbose_name='完成时间')
     is_saved_to_records = models.BooleanField(default=False, verbose_name='是否已保存到记录')
     saved_at = models.DateTimeField(null=True, blank=True, verbose_name='保存到记录时间')
+    
+    # ========== 新增知识库关联字段 ==========
+    
+    # 选择的知识库列表（支持多选，每个知识库可单独配置TopK和权重）
+    selected_knowledge_bases = models.JSONField(
+        default=list,
+        verbose_name='选择的知识库',
+        help_text='格式: [{"kb_id": 1, "top_k": 5, "weight": 1.0}, ...]'
+    )
+    
+    # 检索策略配置
+    retrieval_config = models.JSONField(
+        default=dict,
+        verbose_name='检索策略配置',
+        help_text='{"strategy": "similarity", "rerank": true, "compress": true, "max_context_tokens": 2000}'
+    )
+    
+    # 是否显示引用来源
+    show_citations = models.BooleanField(
+        default=False, 
+        verbose_name='显示引用来源'
+    )
+    
+    # 检索到的知识上下文（用于调试和追溯）
+    knowledge_context = models.TextField(
+        blank=True, 
+        verbose_name='知识上下文'
+    )
+    
+    # 引用列表（结构化存储，用于前端展示）
+    citations = models.JSONField(
+        default=list,
+        verbose_name='引用列表',
+        help_text='格式: [{"kb_name": "xxx", "document_name": "xxx", "score": 0.95, "content": "xxx"}, ...]'
+    )
 
     class Meta:
         db_table = 'testcase_generation_task'

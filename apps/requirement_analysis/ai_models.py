@@ -15,6 +15,71 @@ User = get_user_model()
 logger = logging.getLogger(__name__)
 
 
+async def retrieve_knowledge_for_task(task) -> Dict[str, Any]:
+    """
+    为任务检索知识库
+    
+    Args:
+        task: TestCaseGenerationTask实例
+        
+    Returns:
+        {
+            'knowledge_context': str,
+            'citations': List[Dict],
+            'has_knowledge': bool
+        }
+    """
+    # 检查是否有选择知识库
+    if not task.selected_knowledge_bases:
+        return {
+            'knowledge_context': '',
+            'citations': [],
+            'has_knowledge': False
+        }
+    
+    try:
+        # 延迟导入避免循环依赖
+        from apps.knowledge_base.services import KnowledgeBaseService, EnhancedPromptService
+        
+        service = KnowledgeBaseService()
+        
+        # 执行多知识库检索
+        result = service.retrieve_multi_knowledge_bases(
+            query=task.requirement_text,
+            kb_configs=task.selected_knowledge_bases,
+            task_id=task.id
+        )
+        
+        # 格式化知识上下文
+        knowledge_parts = []
+        for item in result['results']:
+            knowledge_parts.append(
+                f"【{item['kb_name']} - {item['document_name']}】\n{item['content']}"
+            )
+        
+        knowledge_context = "\n\n".join(knowledge_parts)
+        
+        # 保存到任务
+        task.knowledge_context = knowledge_context
+        task.citations = result['citations']
+        task.save(update_fields=['knowledge_context', 'citations'])
+        
+        return {
+            'knowledge_context': knowledge_context,
+            'citations': result['citations'],
+            'has_knowledge': len(result['results']) > 0
+        }
+        
+    except Exception as e:
+        logger.error(f"知识库检索失败: {e}")
+        # 检索失败时返回空，不影响主流程
+        return {
+            'knowledge_context': '',
+            'citations': [],
+            'has_knowledge': False
+        }
+
+
 class AIModelConfig(models.Model):
     """AI模型配置模型"""
     MODEL_CHOICES = [
@@ -210,23 +275,49 @@ class AIModelService:
     
     @staticmethod
     async def generate_test_cases(task: TestCaseGenerationTask) -> str:
-        """生成测试用例"""
-        writer_prompt = task.writer_prompt_config.content
-        user_message = (
-            f"请根据以下需求生成测试用例：\n"
-            f"   - **编号必须连续，中间不能有遗漏**\n"
-            f"   - **所有用例必须一次性完整输出，不能中断**\n"
-            f"6. **⚠️ 特殊字符处理（关键）**：\n"
-            f"   - **如果在表格内容（如操作步骤、预期结果）中出现管道符 '|'，必须转义为 '\|'**。\n"
-            f"   - **否则会导致表格列错位，无法解析**。\n"
-            f"   - 示例：应输入 'a\|b' 而不是 'a|b'。\n\n"
-            f"【需求文档内容】\n{task.requirement_text}"
-        )
+        """生成测试用例（支持知识库增强）"""
         
-        messages = [
-            {"role": "system", "content": writer_prompt},
-            {"role": "user", "content": user_message}
-        ]
+        # ========== 新增：检索知识库 ==========
+        knowledge_result = await retrieve_knowledge_for_task(task)
+        
+        writer_prompt = task.writer_prompt_config.content
+        
+        # 组装增强后的提示词
+        if knowledge_result['has_knowledge']:
+            # 使用知识库增强的提示词
+            from apps.knowledge_base.services import EnhancedPromptService
+            
+            enhanced_prompt = EnhancedPromptService.assemble_prompt(
+                writer_prompt=writer_prompt,
+                requirement_text=task.requirement_text,
+                knowledge_context=knowledge_result['knowledge_context'],
+                citations=knowledge_result['citations'],
+                show_citations=task.show_citations
+            )
+            
+            messages = [
+                {"role": "system", "content": enhanced_prompt},
+                {"role": "user", "content": f"请根据以上信息生成测试用例。需求：{task.requirement_text[:500]}..."}
+            ]
+            
+            logger.info(f"任务 {task.task_id} 使用知识库增强生成，检索到 {len(knowledge_result['citations'])} 条知识")
+        else:
+            # 原有逻辑（无知识库）
+            user_message = (
+                f"请根据以下需求生成测试用例：\n"
+                f"   - **编号必须连续，中间不能有遗漏**\n"
+                f"   - **所有用例必须一次性完整输出，不能中断**\n"
+                f"6. **⚠️ 特殊字符处理（关键）**：\n"
+                f"   - **如果在表格内容（如操作步骤、预期结果）中出现管道符 '|'，必须转义为 '\|'**。\n"
+                f"   - **否则会导致表格列错位，无法解析**。\n"
+                f"   - 示例：应输入 'a\|b' 而不是 'a|b'。\n\n"
+                f"【需求文档内容】\n{task.requirement_text}"
+            )
+            
+            messages = [
+                {"role": "system", "content": writer_prompt},
+                {"role": "user", "content": user_message}
+            ]
         
         # 所有支持的模型都使用兼容OpenAI的接口
         response = await AIModelService.call_openai_compatible_api(task.writer_model_config, messages)

@@ -17,7 +17,6 @@ export default {
     intelligentCaseGeneration: '智能用例生成',
     aiCaseGeneration: 'AI用例生成',
     aiGeneratedTestcases: 'AI生成用例记录',
-    promptConfig: '提示词配置',
     projectManagement: '项目管理',
     testCases: '测试用例',
     versionManagement: '版本管理',
@@ -57,6 +56,7 @@ export default {
     uiEnvConfig: 'UI环境配置',
     aiModeConfig: 'AI智能模式配置',
     scheduledTaskConfig: '定时任务配置',
-    difyConfig: 'AI评测师配置'
+    difyConfig: 'AI评测师配置',
+    knowledgeBaseConfig: '知识库管理'
   }
 }

@@ -251,6 +251,10 @@
               <el-icon><ChatDotRound /></el-icon>
               <span>{{ $t('menu.difyConfig') }}</span>
             </el-menu-item>
+            <el-menu-item index="/configuration/knowledge-base">
+              <el-icon><Collection /></el-icon>
+              <span>{{ $t('menu.knowledgeBaseConfig') }}</span>
+            </el-menu-item>
           </template>
         </el-menu>
       </el-aside>
@@ -439,6 +443,7 @@ const breadcrumbTitle = computed(() => {
     '/configuration/ai-mode': t('menu.aiModeConfig'),
     '/configuration/scheduled-task': t('menu.scheduledTaskConfig'),
     '/configuration/dify': t('menu.difyConfig'),
+    '/configuration/knowledge-base': t('menu.knowledgeBaseConfig'),
     
     '/profile': t('nav.profile')
   }

@@ -1,0 +1,9 @@
+# ==================== 引入 CICD 仓库的通用模板 ====================
+# 模板位置: https://git.ifengqun.com/fengqun_new/cicd/-/blob/master/templates/python-ci.yml
+# 维护人员: 架构组-林春成
+# 更新时间: 2026-03-03
+
+include:
+  - project: 'fengqun_new/cicd'
+    ref: 'master'
+    file: '/templates/python-ci.yml'
